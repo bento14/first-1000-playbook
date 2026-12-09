@@ -7,6 +7,7 @@ no randomness; the same text on every run.
 """
 
 import os
+import sys
 
 ENTRY = (
     "Day 1: pick one trade \u2014 plumbers. Your agent lists 50 local firms from Google Maps "
@@ -22,9 +23,20 @@ ENTRY = (
 )
 
 
+def validate_entry() -> None:
+    """Fail loudly (exit 1) if the entry is blank or outside 1-900 chars."""
+    if not ENTRY.strip():
+        raise ValueError("entry must not be only whitespace")
+    if not 1 <= len(ENTRY) <= 900:
+        raise ValueError(f"entry is {len(ENTRY)} chars, must be 1-900")
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 900, f"entry is {len(ENTRY)} chars, must be 1-900"
-    assert ENTRY.strip(), "entry must not be only whitespace"
+    try:
+        validate_entry()
+    except ValueError as exc:
+        print(f"invalid entry: {exc}", file=sys.stderr)
+        raise SystemExit(1)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
